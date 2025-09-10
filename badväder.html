@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Är det badväder?</title>
+  <meta name="theme-color" content="#10b981" />
+  <style>
+    :root {
+      --bg: #f8fafc;          /* slate-50 */
+      --panel: #ffffff;       /* white */
+      --muted: #e5e7eb;       /* gray-200 */
+      --text: #0f172a;        /* slate-900 */
+      --subtle: #475569;      /* slate-600 */
+      --ring: #94a3b8;        /* slate-400 */
+      --green: #10b981;       /* emerald-500 */
+      --green-strong: #059669;/* emerald-600 */
+      --shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% -10%, #eef2ff 0%, transparent 60%),
+                  radial-gradient(900px 600px at 110% 10%, #ecfeff 0%, transparent 55%),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px clamp(16px, 4vw, 32px) 48px;
+    }
+
+    header h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      margin: 0 0 10px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .section {
+      margin-top: 18px;
+    }
+
+    .label {
+      font-weight: 650;
+      font-size: 14px;
+      letter-spacing: .02em;
+      color: var(--subtle);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    /* Segmented control */
+    .segmented {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--muted);
+      padding: 6px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+    }
+    .segmented button {
+      -webkit-tap-highlight-color: transparent;
+      appearance: none;
+      border: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .05s ease, background .2s ease, box-shadow .2s ease;
+      outline: none;
+    }
+    .segmented button:hover { background: #f1f5f9; }
+    .segmented button:active { transform: translateY(1px); }
+    .segmented button[aria-pressed="true"] {
+      background: #111827; /* slate-900 */
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(2,6,23,0.25);
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 560px) {
+      .stack { grid-template-columns: 1fr 1fr; }
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--muted);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .field input[type="time"], .field input[type="date"] {
+      border: 0; background: transparent; color: var(--text);
+      font: inherit; outline: none; padding: 6px 8px; border-radius: 10px;
+    }
+    .field input[type="time"]:focus, .field input[type="date"]:focus {
+      box-shadow: 0 0 0 3px rgba(59,130,246,.25);
+    }
+
+    /* YES card */
+    .yes-card {
+      user-select: none;
+      margin-top: 28px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-strong) 100%);
+      color: white;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(16,185,129,0.35);
+    }
+    .yes-card .big {
+      font-size: clamp(72px, 14vw, 160px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      padding: clamp(26px, 6vw, 60px);
+      text-shadow: 0 6px 18px rgba(0,0,0,.25);
+      animation: pop 680ms ease-out both;
+    }
+    @keyframes pop {
+      0% { transform: scale(.96); filter: saturate(.7); }
+      60% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .fineprint {
+      margin-top: 18px;
+      color: #64748b; /* slate-500 */
+      font-size: 12px;
+    }
+
+    footer { margin-top: 28px; text-align: center; color: #94a3b8; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Är det badväder?</h1>
+    </header>
+
+    <!-- DATUM -->
+    <section class="section" aria-labelledby="date-label">
+      <div id="date-label" class="label">Datum</div>
+      <div id="date-segmented" class="segmented" role="tablist" aria-label="Välj datum">
+        <!-- Buttons injected by JS -->
+      </div>
+      <div id="other-wrapper" class="section" style="display:none">
+        <div class="field" aria-live="polite">
+          <span style="min-width: 90px; color: var(--subtle); font-weight: 600;">Välj datum</span>
+          <input id="date-input" type="date" aria-label="Datum" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TID + PLATS -->
+    <section class="section stack">
+      <div>
+        <div class="label">Klockslag</div>
+        <div class="field">
+          <input id="time-input" type="time" value="08:00" aria-label="Klockslag" />
+        </div>
+      </div>
+      <div>
+        <div class="label">Plats</div>
+        <div class="field" role="note" aria-label="Plats">
+          <span>Stockholm <span style="color:var(--subtle)">(fler städer kommer)</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE BIG YES -->
+    <section class="yes-card" aria-live="polite" aria-atomic="true">
+      <div class="big" id="yes-text">Ja!</div>
+    </section>
+
+    <p class="fineprint">Tar hänsyn till temperatur, vind, lufttryck, nederbördsrisk och månens faser</p>
+  </div>
+
+  <script>
+    (function() {
+      const daysLower = ['sön','mån','tis','ons','tors','fre','lör'];
+      const daysTitle = ['Sön','Mån','Tis','Ons','Tor','Fre','Lör'];
+
+      const fmtDM = (d) => {
+        const day = d.getDate();
+        const month = d.getMonth() + 1;
+        return day + '/' + month; // 12/9
+      };
+
+      const pad = (n) => (n < 10 ? '0' + n : '' + n);
+      const toISODate = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+      const addDays = (d, n) => {
+        const c = new Date(d);
+        c.setDate(c.getDate() + n);
+        return c;
+      };
+
+      const today = new Date();
+      const tomorrow = addDays(today, 1);
+      const dayAfter1 = addDays(tomorrow, 1);
+      const dayAfter2 = addDays(tomorrow, 2);
+      const dayAfter3 = addDays(tomorrow, 3);
+
+      const dateOptions = [
+        { key: 'today', label: 'Idag', date: today },
+        { key: 'tomorrow', label: `Imorgon ${daysLower[tomorrow.getDay()]}`, date: tomorrow },
+        { key: 'd1', label: `${daysTitle[dayAfter1.getDay()]} ${fmtDM(dayAfter1)}`, date: dayAfter1 },
+        { key: 'd2', label: `${daysTitle[dayAfter2.getDay()]} ${fmtDM(dayAfter2)}`, date: dayAfter2 },
+        { key: 'd3', label: `${daysTitle[dayAfter3.getDay()]} ${fmtDM(dayAfter3)}`, date: dayAfter3 },
+        { key: 'other', label: 'Annat datum' }
+      ];
+
+      const seg = document.getElementById('date-segmented');
+      const otherWrap = document.getElementById('other-wrapper');
+      const dateInput = document.getElementById('date-input');
+      const timeInput = document.getElementById('time-input');
+      const summary = document.getElementById('selection-summary');
+
+      let selectedKey = 'today';
+      let selectedDate = today;
+
+      function renderButtons() {
+        seg.innerHTML = '';
+        dateOptions.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.role = 'tab';
+          btn.textContent = opt.label;
+          btn.setAttribute('data-key', opt.key);
+          btn.setAttribute('aria-pressed', opt.key === selectedKey ? 'true' : 'false');
+          btn.addEventListener('click', () => onSelect(opt));
+          seg.appendChild(btn);
+        });
+      }
+
+      function onSelect(opt) {
+        selectedKey = opt.key;
+        if (opt.key === 'other') {
+          otherWrap.style.display = '';
+          // Seed the date picker with today if empty
+          if (!dateInput.value) dateInput.value = toISODate(selectedDate || today);
+          dateInput.focus({ preventScroll: true });
+        } else {
+          otherWrap.style.display = 'none';
+          selectedDate = opt.date;
+        }
+        // Update pressed states
+        seg.querySelectorAll('button').forEach(b => {
+          b.setAttribute('aria-pressed', b.getAttribute('data-key') === selectedKey ? 'true' : 'false');
+        });
+        updateSummary();
+        popYes();
+      }
+
+      function popYes() {
+        const el = document.getElementById('yes-text');
+        el.style.animation = 'none';
+        // Reflow to restart the animation
+        void el.offsetWidth;
+        el.style.animation = '';
+      }
+
+      function updateSummary() {
+        const time = timeInput.value || '08:00';
+        let dateStr;
+        if (selectedKey === 'other' && dateInput.value) {
+          const d = new Date(dateInput.value + 'T00:00:00');
+          selectedDate = d;
+          dateStr = `${d.getDate()}/${d.getMonth()+1}`;
+        } else if (selectedDate) {
+          dateStr = `${selectedDate.getDate()}/${selectedDate.getMonth()+1}`;
+        } else {
+          dateStr = '—';
+        }
+        if (summary) summary.textContent = `Klart badväder: ${dateStr} kl. ${time} i Stockholm.`;
+      }
+
+      // Events
+      dateInput?.addEventListener('change', () => { updateSummary(); popYes(); });
+      dateInput?.addEventListener('input', () => { updateSummary(); popYes(); });
+      timeInput.addEventListener('change', () => { updateSummary(); popYes(); });
+      timeInput.addEventListener('input', () => { updateSummary(); popYes(); });
+
+      // Init
+      dateInput.setAttribute('min', toISODate(today));
+      renderButtons();
+      updateSummary();
+    })();
+  </script>
+</body>
+</html>
